@@ -80,7 +80,7 @@ dt{color:var(--mut)}dd{margin:0;text-align:right}
 .texto{white-space:pre-wrap;font-size:14.5px}
 .bfoto{aspect-ratio:4/3;background:var(--bg)}
 .bfoto img{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
-#baseTabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#baseTabs button.on,#finTabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 dialog{border:0;border-radius:16px;padding:0;max-width:600px;width:calc(100% - 24px);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(10,12,14,.6);backdrop-filter:blur(2px)}
 form{padding:20px;display:grid;gap:12px}
@@ -104,6 +104,11 @@ form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .marca{font-size:13px;color:var(--mut);margin-bottom:2px}
 .copyrow{display:flex;gap:8px}
 .copyrow button{flex:1}
+.b-bru{fill:var(--ipfg)}
+.grafico .negb{fill:var(--bad)}
+.grafico .vl{fill:var(--ink);font-weight:600}
+.grafico g{cursor:pointer}.grafico g.apagada{opacity:.38}
+.tbl tr.sel td{font-weight:600;background:var(--accbg)}
 .fim{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
 .msg{color:var(--bad);font-size:14px;min-height:20px}
 .msgbox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:55vh;overflow:auto}
@@ -147,6 +152,32 @@ form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
   form{padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
   .fim button{flex:1}
 }
+.finwrap{max-width:1200px;margin:12px auto 0;padding:0 18px 96px;display:grid;gap:12px}
+.ft{margin:10px 0 0;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh);display:grid;gap:2px}
+.kpi small{color:var(--mut);font-size:12.5px}
+.kpi b{font-size:22px;font-variant-numeric:tabular-nums}
+.kpi.liq{background:var(--accbg);border-color:transparent}
+.kpi.dest{border-color:var(--acc)}
+.fneg{color:var(--bad)}.fpos{color:var(--ok)}
+.fl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fl small{display:block;color:var(--mut);font-size:12.5px}
+.fl.vend{opacity:.6}
+.fr{text-align:right}.fr b{font-variant-numeric:tabular-nums}
+.fa{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.fa button{min-height:34px;padding:4px 12px;font-size:14px}
+.fa small{margin-right:auto}
+.grafico{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+.grafico svg{display:block}
+.b-fat{fill:var(--acc)}.b-liq{fill:var(--ok)}.b-gas{fill:var(--bad)}
+.grafico text{fill:var(--mut);font-size:11px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.tbl td,.tbl th{padding:6px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+@media(max-width:640px){.finwrap{padding:0 12px 100px}}
 </style>
 </head>
 <body>
@@ -173,6 +204,7 @@ form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
     <button type="button" data-vista="problema">Base técnica</button>
     <button type="button" data-vista="preco">Precificação de serviço</button>
     <button type="button" data-vista="acessorio">Acessórios</button>
+    <button type="button" data-vista="fin">Financeiro</button>
     <nav id="navLinks"></nav>
     <button type="button" id="bHist">Histórico de alterações</button>
     <button type="button" id="pCsv">Exportar planilha</button>
@@ -209,6 +241,17 @@ form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
     <div class="fixo"><div class="bar"><input type="search" id="buscaBase" placeholder="Buscar por título, descrição ou fechadura…"></div></div>
     <div class="count" id="countBase"></div>
     <main class="grid" id="gridBase"></main>
+  </section>
+  <section id="vFin" class="hide">
+    <div class="bar"><h2 style="margin:0;font-size:20px">Financeiro</h2></div>
+    <div class="bar" id="finTabs">
+      <button type="button" data-ft="dash">Dashboard</button>
+      <button type="button" data-ft="vendas">Vendas</button>
+      <button type="button" data-ft="estoque">Estoque</button>
+      <button type="button" data-ft="despesas">Despesas</button>
+    </div>
+    <div class="bar" id="finMesBar"><label style="display:flex;gap:8px;align-items:center;color:var(--mut)">Período<select id="fMes" style="width:auto"></select></label></div>
+    <div class="finwrap" id="finBody"></div>
   </section>
   <div class="rodape">Versão <span class="versao"></span></div>
   <button id="fab" class="pri" type="button">＋ Novo</button>
@@ -305,6 +348,8 @@ form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
   </form>
 </dialog>
 
+<dialog id="dFin"><form id="fFin"></form></dialog>
+
 <dialog id="dHist">
   <div class="boxmsg">
     <h3>Histórico de alterações</h3>
@@ -339,12 +384,12 @@ const PARCELAS = [
 ];
 // ================================================
 
-const VERSAO = "v1 · 01/12/2026";
+const VERSAO = "v3 · 01/12/2026";
 
 const $ = id => document.getElementById(id);
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const COMPAT = ["Madeira","Alumínio","Vidro","Correr Vidro","Correr Madeira","IP55"];
-const TAGS = ["Biometria","Senha","Tag","App","App/Wi-fi","App/BT","Chave de emergência","Entrada T/C","Bateria 9V"];
+const TAGS = ["Biometria","Facial","Senha","Tag","App","App/Wi-fi","App/BT","Câmera","Trava interna","Chave de emergência","Entrada T/C","Bateria 9V"];
 const CHIPS = [{v:"Embutir",l:"Embutir"},{v:"Sobrepor",l:"Sobrepor"}, ...TAGS.map(t=>({v:t,l:t})), {v:"IP55",l:"IP55 · prova d’água"}];
 const filtros = new Set();
 const atributos = d => new Set([padronizaTipo(d.tipo), ...padroniza(d.tags, TAGS, SINON_TAGS), ...padroniza(d.compatibilidade, COMPAT, {})].map(x => norm(x).trim()).filter(Boolean));
@@ -354,7 +399,7 @@ const atributos = d => new Set([padronizaTipo(d.tipo), ...padroniza(d.tags, TAGS
 const SINON_TAGS = {
   digital:"Biometria", impressaodigital:"Biometria",
   password:"Senha", codigo:"Senha", senhanumerica:"Senha",
-  tags:"Tag", chaveiro:"Tag",
+  tags:"Tag", chaveiro:"Tag", reconhecimentofacial:"Facial", face:"Facial", cam:"Câmera",
   cartao:"Tag", cartaotag:"Tag", cartaoetag:"Tag", cartaodeproximidade:"Tag",
   aplicativo:"App", controlepeloapp:"App",
   wifi:"App/Wi-fi", wifiapp:"App/Wi-fi", appwifi:"App/Wi-fi",
@@ -389,7 +434,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTi
 async function iniciar(){
   const {data:{session}} = await sb.auth.getSession();
   mostrar(!!session);
-  if(session){ carregar(); carregarBase(); }
+  if(session){ carregar(); carregarBase(); carregarFin(); }
 }
 function mostrar(logado){
   $("login").classList.toggle("hide", logado);
@@ -399,7 +444,7 @@ $("fLogin").onsubmit = async e => {
   e.preventDefault(); $("lMsg").textContent = "";
   const {error} = await sb.auth.signInWithPassword({email:$("lEmail").value, password:$("lSenha").value});
   if(error){ $("lMsg").textContent = "E-mail ou senha incorretos."; return; }
-  mostrar(true); carregar(); carregarBase();
+  mostrar(true); carregar(); carregarBase(); carregarFin();
 };
 $("bSair").onclick = async () => { painel(false); await sb.auth.signOut(); mostrar(false); };
 
@@ -668,6 +713,9 @@ $("fModelo").onsubmit = async e => {
     const r = editando ? await sb.from("fechaduras").update(reg).eq("id", editando.id)
                        : await sb.from("fechaduras").insert(reg);
     if(r.error) throw r.error;
+    if(editando && editando.modelo !== reg.modelo){
+      await sb.from("base_tecnica").update({fechadura: reg.modelo}).eq("fechadura", editando.modelo); carregarBase();
+    }
     $("dlg").close(); toast("Modelo salvo"); carregar();
   }catch(err){ $("mMsg").textContent = "Erro ao salvar: " + (err.message||err); }
   btn.disabled = false; btn.textContent = "Salvar";
@@ -700,9 +748,12 @@ async function carregarBase(){
 }
 function irPara(v){
   vista = v; painel(false);
-  const cat = v === "catalogo";
-  $("vCatalogo").classList.toggle("hide", !cat); $("vBase").classList.toggle("hide", cat);
+  const cat = v === "catalogo", fin = v === "fin";
+  $("vCatalogo").classList.toggle("hide", !cat);
+  $("vBase").classList.toggle("hide", cat || fin);
+  $("vFin").classList.toggle("hide", !fin);
   $("bNovo").classList.toggle("hide", !cat); $("bCsv").classList.toggle("hide", !cat);
+  if(fin){ abrirFin(); return; }
   $("bNovoBase").classList.toggle("hide", cat);
   if(!cat){
     $("baseTabs").classList.toggle("hide", v === "preco" || v === "acessorio");
@@ -755,7 +806,7 @@ function abrirBase(d){
 $("painel").onclick = e => { if(e.target.dataset.vista) irPara(e.target.dataset.vista); };
 $("baseTabs").onclick = e => { if(e.target.dataset.cat) irPara(e.target.dataset.cat); };
 $("buscaBase").oninput = renderBase;
-$("bNovoBase").onclick = () => abrirBase(null);
+$("bNovoBase").onclick = () => vista === "fin" ? novoFin() : abrirBase(null);
 $("bsCancel").onclick = () => $("dBase").close();
 $("bsFoto").onchange = e => { baseFile = e.target.files[0]; if(baseFile) previa($("bsPrev"), URL.createObjectURL(baseFile)); };
 $("gridBase").onclick = async e => {
@@ -960,8 +1011,290 @@ async function copiarTexto(t){
 }
 document.querySelectorAll(".versao").forEach(e => e.textContent = VERSAO);
 
+// ---------- FINANCEIRO ----------
+const PAGS = ["Pix","Cartão","Dinheiro","Outros"];
+const SERVICOS = ["Manutenção","Visita Técnica","Instalação Embutir","Instalação Sobrepor"];
+const DESP_CATS = ["Secretária","Tráfego pago","Combustível","Material de construção","Outros"];
+const DESTAQUE = ["Secretária","Tráfego pago","Combustível"];
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+let estoqueD = [], vendasD = [], despD = [], finTab = "dash", finEdit = null, finForm = null, finFiltroEst = "estoque", finFiltroVenda = "todos", graf = "fat", nomesRef = {};
+const mesAtual = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); };
+let finMes = mesAtual();
+const hoje = () => mesAtual() + "-" + String(new Date().getDate()).padStart(2,"0");
+const dataBR = d => d ? d.slice(8,10) + "/" + d.slice(5,7) + "/" + d.slice(0,4) : "";
+const nomeMes = m => MESES[+m.slice(5,7) - 1] + "/" + m.slice(0,4);
+const soma = (a, f) => a.reduce((t, x) => t + (Number(f(x)) || 0), 0);
+const nz = v => v === "" ? null : Number(v);
+const noPeriodo = (d, mes) => mes === "all" || (d || "").startsWith(mes);
+const custoEst = e => e.custo_real ?? e.custo_ideal;
+const custoVenda = v => Number(v.custo_real ?? v.custo_ideal ?? 0);
+const lucroVenda = v => Number(v.valor) - custoVenda(v) - Number(v.outra_despesa || 0);   // venda − custo real − outra despesa
+const ehServico = v => v.tipo === "servico";
+const nomeProd = r => nomesRef[r.produto_ref] || r.produto;   // mostra o nome atual do catálogo
+const catD = d => DESP_CATS.includes(d.categoria) ? d.categoria : "Outros";
+
+async function carregarFin(){
+  const [e, v, d] = await Promise.all([
+    sb.from("estoque").select("*").order("data",{ascending:false}),
+    sb.from("vendas").select("*").order("data",{ascending:false}),
+    sb.from("despesas").select("*").order("data",{ascending:false})]);
+  const erro = e.error || v.error || d.error;
+  if(erro) toast("Financeiro: " + erro.message);
+  estoqueD = e.data || []; vendasD = v.data || []; despD = d.data || [];
+  if(vista === "fin") renderFin();
+}
+function abrirFin(){
+  document.querySelectorAll("#finTabs button").forEach(b => b.classList.toggle("on", b.dataset.ft === finTab));
+  const nov = {vendas:"Nova venda", estoque:"Nova compra", despesas:"Nova despesa"}[finTab];
+  $("bNovoBase").classList.toggle("hide", !nov); if(nov) $("bNovoBase").textContent = nov;
+  $("finMesBar").classList.toggle("hide", finTab === "estoque");
+  renderFin();
+}
+function novoFin(){ abrirFinForm({estoque:"estoque", despesas:"despesa"}[finTab] || "venda", null); }
+function renderFin(){
+  nomesRef = Object.fromEntries(produtosCat().map(p => [p.ref, p.label]));
+  const ms = [...new Set([...vendasD, ...despD, ...estoqueD].map(x => (x.data || "").slice(0,7)).filter(Boolean).concat(mesAtual(), finMes === "all" ? [] : [finMes]))].sort().reverse();
+  $("fMes").innerHTML = `<option value="all">Todos os meses</option>` + ms.map(m => `<option value="${m}">${nomeMes(m)}</option>`).join("");
+  $("fMes").value = finMes;
+  ({dash:rDash, vendas:rVendas, estoque:rEstoque, despesas:rDespesas})[finTab]();
+  const gr = document.querySelector(".rolavel"); if(gr) gr.scrollLeft = gr.scrollWidth;
+}
+$("finTabs").onclick = e => { if(e.target.dataset.ft){ finTab = e.target.dataset.ft; abrirFin(); } };
+$("fMes").onchange = () => { finMes = $("fMes").value; renderFin(); };
+
+function resumo(mes){
+  const vs = vendasD.filter(v => noPeriodo(v.data, mes)), ds = despD.filter(d => noPeriodo(d.data, mes));
+  const fat = soma(vs, v => v.valor), bruto = soma(vs, lucroVenda), desp = soma(ds, d => d.valor);
+  const compras = soma(estoqueD.filter(e => noPeriodo(e.data, mes)), custoEst);
+  const serv = vs.filter(ehServico), prodv = vs.filter(v => !ehServico(v));
+  return {fat, bruto, desp, liquido: bruto - desp, compras, nVendas: vs.length, ds,
+    fatProd: soma(prodv, v => v.valor), lucProd: soma(prodv, lucroVenda), nProd: prodv.length,
+    fatServ: soma(serv, v => v.valor), lucServ: soma(serv, lucroVenda), nServ: serv.length};
+}
+const GRAF = {fat:["Faturamento","b-fat"], bruto:["Lucro bruto","b-bru"], gasto:["Gastos","b-gas"], liq:["Lucro líquido","b-liq"]};
+const mAbr = m => MESES[+m.slice(5,7) - 1] + "/" + m.slice(2,4);
+function graficoMeses(){
+  const ms = [...new Set([...vendasD, ...despD, ...estoqueD].map(x => (x.data || "").slice(0,7)).filter(Boolean))].sort().slice(-12);
+  if(!ms.length) return `<div class="vazio-geral">Sem lançamentos ainda.</div>`;
+  const L = ms.map(m => { const r = resumo(m); return {m, fat:r.fat, bruto:r.bruto, liq:r.liquido, gasto:r.desp + r.compras}; });
+  const vals = L.map(l => l[graf]);
+  const nice = x => { if(x <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; };
+  const hi = nice(Math.max(0, ...vals)), mn = Math.min(0, ...vals), lo = mn < 0 ? -nice(-mn) : 0;
+  const abrev = v => Math.abs(v) >= 1000 ? (v / 1000).toLocaleString("pt-BR", {maximumFractionDigits:1}) + " mil" : Math.round(v).toLocaleString("pt-BR");
+  const ML = 50, MT = 22, H = 170, W = ML + L.length * 62 + 10;
+  const y = v => MT + (hi - v) / (hi - lo) * H;
+  const grade = [0,1,2,3,4].map(i => { const v = lo + (hi - lo) * i / 4; return `<line x1="${ML}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity="${Math.abs(v) < 1e-9 ? .4 : .12}"/><text x="${ML - 6}" y="${y(v) + 4}" text-anchor="end">${abrev(v)}</text>`; }).join("");
+  const barras = L.map((l, i) => {
+    const v = l[graf], x = ML + i * 62 + 12, y0 = y(0), y1 = y(v), sel = finMes === "all" || finMes === l.m;
+    return `<g class="${sel ? "" : "apagada"}"><rect class="${GRAF[graf][1]} ${v < 0 ? "negb" : ""}" data-mes="${l.m}" x="${x}" y="${Math.min(y0, y1)}" width="36" height="${Math.max(Math.abs(y1 - y0), 1)}" rx="4"><title>${nomeMes(l.m)}: ${brl(v)}</title></rect>`
+      + `<text class="vl" data-mes="${l.m}" x="${x + 18}" y="${v < 0 ? y1 + 13 : y1 - 5}" text-anchor="middle">${abrev(v)}</text><text data-mes="${l.m}" x="${x + 18}" y="${MT + H + 18}" text-anchor="middle">${mAbr(l.m)}</text></g>`; }).join("");
+  const svg = `<svg viewBox="0 0 ${W} ${MT + H + 30}" width="${W}" height="${MT + H + 30}" role="img" aria-label="${GRAF[graf][0]} por mês">${grade}${barras}</svg>`;
+  const chips = `<div class="chips" style="margin:0 0 10px;padding:0">${Object.entries(GRAF).map(([k, g]) => `<button type="button" class="chip ${graf === k ? "on" : ""}" data-gm="${k}">${g[0]}</button>`).join("")}</div>`;
+  const tbl = `<table class="tbl"><tr><th></th><th>Faturamento</th><th>Lucro bruto</th><th>Gastos*</th><th>Líquido</th></tr>${L.slice().reverse().map(l => `<tr class="${finMes === l.m ? "sel" : ""}"><td>${nomeMes(l.m)}</td><td>${brl(l.fat)}</td><td>${brl(l.bruto)}</td><td>${brl(l.gasto)}</td><td class="${l.liq < 0 ? "fneg" : "fpos"}">${brl(l.liq)}</td></tr>`).join("")}</table><div class="lbl" style="margin-top:6px">*Gastos = compras de estoque + despesas operacionais.</div>`;
+  return `<div class="grafico">${chips}<div class="lbl" style="margin-bottom:6px">${GRAF[graf][0]} por mês, em R$. Toque numa barra para ver aquele mês nos números acima.</div><div class="rolavel" style="overflow-x:auto">${svg}</div></div><div class="grafico">${tbl}</div>`;
+}
+function rDash(){
+  const r = resumo(finMes), mb = r.fat ? r.bruto / r.fat * 100 : null, ml = r.fat ? r.liquido / r.fat * 100 : null;
+  const cats = DESP_CATS.map(c => ({c, v: soma(r.ds.filter(d => catD(d) === c), d => d.valor)}));
+  const parados = estoqueD.filter(e => !e.venda_id);
+  $("finBody").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><small>Faturamento</small><b>${brl(r.fat)}</b><small>${r.nVendas} venda(s)</small></div>
+      <div class="kpi"><small>Lucro bruto</small><b>${brl(r.bruto)}</b><small>margem ${pct(mb)}</small></div>
+      <div class="kpi"><small>Custo operacional</small><b>${brl(r.desp)}</b><small>despesas lançadas</small></div>
+      <div class="kpi liq"><small>Lucro líquido</small><b class="${r.liquido < 0 ? "fneg" : ""}">${brl(r.liquido)}</b><small>margem ${pct(ml)}</small></div>
+    </div>
+    <h3 class="ft">Vendas por tipo</h3>
+    <div class="kpis">
+      <div class="kpi"><small>Produtos</small><b>${brl(r.fatProd)}</b><small>${r.nProd} venda(s) · lucro ${brl(r.lucProd)}</small></div>
+      <div class="kpi"><small>Serviços</small><b>${brl(r.fatServ)}</b><small>${r.nServ} venda(s) · lucro ${brl(r.lucServ)}</small></div>
+    </div>
+    <h3 class="ft">Despesas operacionais por categoria</h3>
+    <div class="kpis">${cats.map(x => `<div class="kpi ${DESTAQUE.includes(x.c) ? "dest" : ""}"><small>${x.c}</small><b>${brl(x.v)}</b><small>${r.desp ? pct(x.v / r.desp * 100) : "—"} das despesas</small></div>`).join("")}</div>
+    <h3 class="ft">Quanto gastei no período</h3>
+    <div class="kpis">
+      <div class="kpi"><small>Compras de estoque</small><b>${brl(r.compras)}</b></div>
+      <div class="kpi"><small>Despesas operacionais</small><b>${brl(r.desp)}</b></div>
+      <div class="kpi"><small>Total gasto</small><b>${brl(r.compras + r.desp)}</b></div>
+      <div class="kpi"><small>Em estoque agora</small><b>${parados.length} un.</b><small>${brl(soma(parados, custoEst))} em custo</small></div>
+    </div>
+    <h3 class="ft">Linha do tempo (últimos 12 meses)</h3>${graficoMeses()}`;
+}
+function linhaVenda(v){
+  const l = lucroVenda(v), m = Number(v.valor) ? l / Number(v.valor) * 100 : null, dsp = Number(v.outra_despesa || 0);
+  return `<div class="fl"><div><b>${esc(nomeProd(v))}</b><small>${ehServico(v) ? "Serviço · " : ""}${dataBR(v.data)} · ${esc(v.pagamento || "—")}${v.origem ? " · " + esc(v.origem) : ""}</small>${(dsp || v.obs_despesa) ? `<small>Despesa ${brl(dsp)}${v.obs_despesa ? " — " + esc(v.obs_despesa) : ""}</small>` : ""}</div>
+    <div class="fr"><b>${brl(Number(v.valor))}</b><small class="${l < 0 ? "fneg" : "fpos"}">Lucro ${brl(l)} · ${pct(m)}</small></div>
+    <div class="fa"><button data-ed="venda" data-id="${v.id}">Editar</button><button class="del" data-del="venda" data-id="${v.id}">Excluir</button></div></div>`;
+}
+function rVendas(){
+  const vs = vendasD.filter(v => noPeriodo(v.data, finMes) && (finFiltroVenda === "todos" || (finFiltroVenda === "servico") === ehServico(v)));
+  const fat = soma(vs, v => v.valor), luc = soma(vs, lucroVenda);
+  $("finBody").innerHTML = `<div class="kpis"><div class="kpi"><small>Faturamento</small><b>${brl(fat)}</b><small>${vs.length} venda(s)</small></div><div class="kpi"><small>Lucro bruto</small><b>${brl(luc)}</b><small>margem ${pct(fat ? luc / fat * 100 : null)}</small></div></div>
+    <div class="chips" style="margin:0;padding:0">${[["todos","Todas"],["produto","Produtos"],["servico","Serviços"]].map(([k, l]) => `<button type="button" class="chip ${finFiltroVenda === k ? "on" : ""}" data-vf="${k}">${l}</button>`).join("")}</div>`
+    + (vs.length ? vs.map(linhaVenda).join("") : `<div class="vazio-geral">Nenhuma venda neste período.</div>`);
+}
+function linhaEst(e){
+  return `<div class="fl ${e.venda_id ? "vend" : ""}"><div><b>${esc(nomeProd(e))}</b><small>${dataBR(e.data)} · ${esc(e.pagamento || "—")}</small></div>
+    <div class="fr"><b>${brl(Number(custoEst(e) || 0))}</b><small>${(e.custo_real != null && e.custo_ideal != null) ? "ideal " + brl(Number(e.custo_ideal)) : ""}</small></div>
+    <div class="fa">${e.venda_id ? "<small>Vendido</small>" : ""}<button data-ed="estoque" data-id="${e.id}">Editar</button><button class="del" data-del="estoque" data-id="${e.id}">Excluir</button></div></div>`;
+}
+function rEstoque(){
+  const em = estoqueD.filter(e => !e.venda_id);
+  const lista = estoqueD.filter(e => finFiltroEst === "todos" || (finFiltroEst === "estoque" ? !e.venda_id : !!e.venda_id));
+  $("finBody").innerHTML = `<div class="kpis"><div class="kpi"><small>Em estoque</small><b>${em.length} un.</b><small>${brl(soma(em, custoEst))} em custo real</small></div><div class="kpi"><small>Total comprado</small><b>${brl(soma(estoqueD, custoEst))}</b><small>${estoqueD.length} unidade(s)</small></div></div>
+    <div class="chips" style="margin:0;padding:0">${[["estoque","Em estoque"],["vendidos","Vendidos"],["todos","Todos"]].map(([k,l]) => `<button type="button" class="chip ${finFiltroEst === k ? "on" : ""}" data-ef="${k}">${l}</button>`).join("")}</div>`
+    + (lista.length ? lista.map(linhaEst).join("") : `<div class="vazio-geral">Nada aqui.</div>`);
+}
+function rDespesas(){
+  const ds = despD.filter(d => noPeriodo(d.data, finMes));
+  $("finBody").innerHTML = `<div class="kpis"><div class="kpi"><small>Despesas no período</small><b>${brl(soma(ds, d => d.valor))}</b><small>${ds.length} lançamento(s)</small></div></div>`
+    + (ds.length ? ds.map(d => `<div class="fl"><div><b>${esc(d.item)}</b><small>${dataBR(d.data)} · ${esc(catD(d))} · ${esc(d.pagamento || "—")}</small></div><div class="fr"><b>${brl(Number(d.valor))}</b></div>
+      <div class="fa"><button data-ed="despesa" data-id="${d.id}">Editar</button><button class="del" data-del="despesa" data-id="${d.id}">Excluir</button></div></div>`).join("") : `<div class="vazio-geral">Nenhuma despesa neste período.</div>`);
+}
+$("finBody").onclick = async e => {
+  const t = e.target.dataset;
+  if(t.ef){ finFiltroEst = t.ef; renderFin(); return; }
+  if(t.vf){ finFiltroVenda = t.vf; renderFin(); return; }
+  if(t.gm){ graf = t.gm; renderFin(); return; }
+  if(t.mes){ finMes = t.mes; renderFin(); return; }
+  if(t.ed){ abrirFinForm(t.ed, {venda:vendasD, estoque:estoqueD, despesa:despD}[t.ed].find(x => x.id === t.id)); return; }
+  if(t.del){
+    const reg = {venda:vendasD, estoque:estoqueD, despesa:despD}[t.del].find(x => x.id === t.id);
+    if(t.del === "estoque" && reg.venda_id) return toast("Essa unidade já foi vendida. Exclua a venda primeiro.");
+    if(!confirm("Excluir este registro?")) return;
+    if(t.del === "venda") await sb.from("estoque").update({venda_id: null}).eq("venda_id", reg.id);   // devolve a unidade ao estoque
+    const {error} = await sb.from({venda:"vendas", estoque:"estoque", despesa:"despesas"}[t.del]).delete().eq("id", reg.id);
+    if(error) return toast("Erro: " + error.message);
+    toast("Excluído"); carregarFin();
+  }
+};
+
+// produtos do catálogo (fechaduras e acessórios)
+function produtosCat(){
+  const f = dados.map(d => ({ref:"f:"+d.id, label:(d.marca ? d.marca + " " : "") + d.modelo, custo:d.custo, venda:d.preco_venda}));
+  const a = baseDados.filter(x => x.categoria === "acessorio").map(x => ({ref:"a:"+x.id, label:x.titulo, custo:x.custo, venda:x.valor}));
+  return [...f, ...a].sort((x, y) => x.label.localeCompare(y.label));
+}
+const optProd = sel => `<option value="">Escolha…</option>` + produtosCat().map(p => `<option value="${esc(p.ref)}" ${p.ref === sel ? "selected" : ""}>${esc(p.label)}</option>`).join("") + `<option value="__outro__" ${sel === "__outro__" ? "selected" : ""}>Outro produto (digitar)</option>`;
+const chaveProd = r => r.produto_ref || ("t:" + norm(r.produto));
+// FIFO: a unidade mais antiga que ainda não foi vendida
+const proxEstoque = (ref, nome) => estoqueD.filter(e => !e.venda_id && chaveProd(e) === (ref || ("t:" + norm(nome))))
+  .sort((a, b) => (a.data + a.criado_em).localeCompare(b.data + b.criado_em))[0];
+function itemSel(){
+  if($("ff_tv").value === "servico"){
+    const v = $("ff_serv").value;
+    return v === "__outro__" ? {ref:null, label:$("ff_servOutro").value.trim()} : (v ? {ref:null, label:v} : null);
+  }
+  return prodSel();
+}
+function aoMudarTipo(){
+  const sv = $("ff_tv").value === "servico";
+  $("ff_blocoProd").classList.toggle("hide", sv); $("ff_blocoServ").classList.toggle("hide", !sv);
+  if(finEdit) return;
+  $("ff_valor").value = "";
+  if(sv){ $("ff_info").textContent = "Serviço não usa estoque. Informe o custo só se houve gasto (material, por exemplo)."; $("ff_custo").value = ""; }
+  else { $("ff_info").textContent = ""; infoEstoque(); }
+  calcVenda();
+}
+function prodSel(){
+  const v = $("ff_prod").value;
+  if(v === "__outro__") return {ref:null, label:$("ff_outro").value.trim()};
+  const p = produtosCat().find(x => x.ref === v);
+  return p ? {ref:p.ref, label:p.label} : null;
+}
+function infoEstoque(){
+  const s = prodSel(), un = (s && s.label) ? proxEstoque(s.ref, s.label) : null;
+  $("ff_info").textContent = !s ? "" : un ? `Próxima do estoque: comprada em ${dataBR(un.data)} por ${brl(Number(custoEst(un) || 0))}` : "Sem estoque desse produto: informe o custo, ou deixe vazio se for serviço.";
+  if(!finEdit) $("ff_custo").value = un ? (custoEst(un) ?? "") : "";
+}
+function calcVenda(){
+  const v = Number($("ff_valor").value) || 0, c = Number($("ff_custo").value) || 0, d = Number($("ff_desp").value) || 0, l = v - c - d;
+  $("ff_calc").innerHTML = v ? `<span>Lucro <b ${l < 0 ? 'style="color:var(--bad)"' : ""}>${brl(l)}</b></span><span>Margem <b>${pct(l / v * 100)}</b></span>` : "";
+}
+function aoEscolherProduto(tipo){
+  const sel = $("ff_prod").value, p = produtosCat().find(x => x.ref === sel);
+  $("ff_outroL").classList.toggle("hide", sel !== "__outro__");
+  if(finEdit) return;
+  if(tipo === "estoque" && p) $("ff_ideal").value = p.custo ?? "";
+  if(tipo === "venda"){ if(p) $("ff_valor").value = p.venda ?? ""; infoEstoque(); calcVenda(); }
+}
+function abrirFinForm(tipo, reg){
+  finForm = tipo; finEdit = reg || null;
+  const edit = !!reg;
+  const pags = (!reg?.pagamento || PAGS.includes(reg.pagamento)) ? PAGS : [...PAGS, reg.pagamento];
+  const data = `<label>Data<input id="ff_data" type="date" required value="${reg?.data || hoje()}"></label>`;
+  const pag = `<label>Forma de pagamento<select id="ff_pag">${pags.map(p => `<option ${p === (reg?.pagamento || "Pix") ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></label>`;
+  const achou = reg?.produto_ref && produtosCat().some(p => p.ref === reg.produto_ref), outro = !!reg && !achou;
+  const prod = `<label>Produto<select id="ff_prod" ${edit ? "disabled" : ""}>${optProd(achou ? reg.produto_ref : (outro ? "__outro__" : ""))}</select></label>
+    <label id="ff_outroL" class="${outro ? "" : "hide"}">Nome do produto ou serviço<input id="ff_outro" ${edit ? "disabled" : ""} value="${esc(outro ? reg.produto : "")}" placeholder="nome do produto"></label>`;
+  const num = (id, rot, v, extra = "") => `<label>${rot}<input id="${id}" type="number" step="0.01" min="0" value="${v ?? ""}" ${extra}></label>`;
+  const tv = reg?.tipo === "servico" ? "servico" : "produto", servOutro = tv === "servico" && !!reg && !SERVICOS.includes(reg.produto);
+  const tipoServ = `<label>Tipo de venda<select id="ff_tv" ${edit ? "disabled" : ""}><option value="produto" ${tv === "produto" ? "selected" : ""}>Produto</option><option value="servico" ${tv === "servico" ? "selected" : ""}>Serviço</option></select></label>
+    <div id="ff_blocoProd" class="grp ${tv === "servico" ? "hide" : ""}">${prod}</div>
+    <div id="ff_blocoServ" class="grp ${tv === "servico" ? "" : "hide"}">
+      <label>Serviço<select id="ff_serv" ${edit ? "disabled" : ""}><option value="">Escolha…</option>${SERVICOS.map(x => `<option ${tv === "servico" && x === reg?.produto ? "selected" : ""}>${x}</option>`).join("")}<option value="__outro__" ${servOutro ? "selected" : ""}>Outro serviço (digitar)</option></select></label>
+      <label id="ff_servOutroL" class="${servOutro ? "" : "hide"}">Nome do serviço<input id="ff_servOutro" ${edit ? "disabled" : ""} value="${esc(servOutro ? reg.produto : "")}"></label>
+    </div>`;
+  let corpo = "";
+  if(tipo === "estoque") corpo = data + prod + (edit ? "" : `<label>Quantidade<input id="ff_qtd" type="number" min="1" value="1"></label>`)
+    + `<div class="row dois">${num("ff_ideal", "Custo ideal (R$)", reg?.custo_ideal)}${num("ff_real", "Custo real (R$)", reg?.custo_real)}</div>`
+    + `<div class="lbl">Custo real é o que você realmente pagou (promoções). Se ficar vazio, vale o custo ideal.</div>` + pag;
+  if(tipo === "venda") corpo = data + tipoServ + num("ff_valor", "Valor da venda (R$)", reg?.valor, "required") + pag
+    + `<label>Origem<input id="ff_origem" list="ff_origens" value="${esc(reg?.origem || "")}" placeholder="ex: Indicação, Tráfego pago"></label><datalist id="ff_origens">${[...new Set(["Indicação","Tráfego pago","Marketplace", ...vendasD.map(v => v.origem).filter(Boolean)])].map(o => `<option value="${esc(o)}">`).join("")}</datalist>`
+    + `<div class="lbl" id="ff_info"></div>` + num("ff_custo", "Custo real (R$)", reg?.custo_real)
+    + `<div class="row dois">${num("ff_desp", "Outra despesa (R$)", reg?.outra_despesa || "")}<label>O que foi?<input id="ff_obs" value="${esc(reg?.obs_despesa || "")}" placeholder="ex: Taxa cartão 6x"></label></div><div class="calc" id="ff_calc"></div>`;
+  if(tipo === "despesa") corpo = data + `<label>Item<input id="ff_item" required value="${esc(reg?.item || "")}" placeholder="ex: Material de construção"></label>`
+    + `<label>Categoria<select id="ff_cat">${DESP_CATS.map(c => `<option ${c === (reg ? catD(reg) : "Outros") ? "selected" : ""}>${c}</option>`).join("")}</select></label>` + pag + num("ff_valor", "Valor (R$)", reg?.valor, "required");
+  const nome = {venda:"venda", estoque:"compra de estoque", despesa:"despesa"}[tipo];
+  $("fFin").innerHTML = `<h3>${edit ? "Editar" : "Nova"} ${nome}</h3>${corpo}<div class="msg" id="ffMsg"></div><div class="fim"><button type="button" id="ffCancel">Cancelar</button><button class="pri" id="ffSalvar">Salvar</button></div>`;
+  $("ffCancel").onclick = () => $("dFin").close();
+  if($("ff_prod")){ $("ff_prod").onchange = () => aoEscolherProduto(tipo); $("ff_outro").oninput = () => { if(tipo === "venda" && !finEdit) infoEstoque(); }; }
+  if(tipo === "venda"){
+    ["ff_valor","ff_custo","ff_desp"].forEach(id => $(id).addEventListener("input", calcVenda)); calcVenda();
+    $("ff_tv").onchange = aoMudarTipo;
+    $("ff_serv").onchange = () => $("ff_servOutroL").classList.toggle("hide", $("ff_serv").value !== "__outro__");
+  }
+  $("dFin").showModal();
+}
+async function salvarEstoque(){
+  const p = prodSel(); if(!p || !p.label) throw new Error("Escolha o produto");
+  const reg = {data:$("ff_data").value, produto:p.label, produto_ref:p.ref, pagamento:$("ff_pag").value, custo_ideal:nz($("ff_ideal").value), custo_real:nz($("ff_real").value)};
+  if(finEdit){ const r = await sb.from("estoque").update(reg).eq("id", finEdit.id); if(r.error) throw r.error; return; }
+  const q = Math.max(1, parseInt($("ff_qtd").value) || 1);
+  const r = await sb.from("estoque").insert(Array.from({length:q}, () => ({...reg})));
+  if(r.error) throw r.error;
+}
+async function salvarVenda(){
+  const serv = $("ff_tv").value === "servico";
+  const p = itemSel(); if(!p || !p.label) throw new Error(serv ? "Escolha o serviço" : "Escolha o produto");
+  const valor = Number($("ff_valor").value); if(!(valor > 0)) throw new Error("Informe o valor da venda");
+  const reg = {data:$("ff_data").value, produto:p.label, produto_ref:p.ref, tipo:serv ? "servico" : "produto", valor, pagamento:$("ff_pag").value, origem:$("ff_origem").value.trim() || null,
+    custo_real:nz($("ff_custo").value), outra_despesa:Number($("ff_desp").value) || 0, obs_despesa:$("ff_obs").value.trim() || null};
+  if(finEdit){ const r = await sb.from("vendas").update(reg).eq("id", finEdit.id); if(r.error) throw r.error; return; }
+  await carregarFin();                                   // estoque atualizado antes de escolher a unidade
+  const un = serv ? null : proxEstoque(p.ref, p.label);
+  if(un){ reg.estoque_id = un.id; reg.custo_ideal = un.custo_ideal; if(reg.custo_real == null) reg.custo_real = un.custo_real ?? un.custo_ideal; }
+  const r = await sb.from("vendas").insert(reg).select().single();
+  if(r.error) throw r.error;
+  if(un){ const u = await sb.from("estoque").update({venda_id:r.data.id}).eq("id", un.id).is("venda_id", null); if(u.error) throw u.error; }
+}
+async function salvarDespesa(){
+  const valor = Number($("ff_valor").value); if(!(valor > 0)) throw new Error("Informe o valor");
+  const reg = {data:$("ff_data").value, item:$("ff_item").value.trim(), categoria:$("ff_cat").value, pagamento:$("ff_pag").value, valor};
+  const r = finEdit ? await sb.from("despesas").update(reg).eq("id", finEdit.id) : await sb.from("despesas").insert(reg);
+  if(r.error) throw r.error;
+}
+$("fFin").onsubmit = async e => {
+  e.preventDefault(); const btn = $("ffSalvar"); btn.disabled = true; $("ffMsg").textContent = "";
+  try{
+    await ({estoque:salvarEstoque, venda:salvarVenda, despesa:salvarDespesa})[finForm]();
+    $("dFin").close(); toast("Salvo"); await carregarFin();
+  }catch(err){ $("ffMsg").textContent = "Erro ao salvar: " + (err.message || err); }
+  btn.disabled = false;
+};
+
 // ---------- Celular ----------
-$("fab").onclick = () => vista === "catalogo" ? abrir(null) : abrirBase(null);
+$("fab").onclick = () => vista === "catalogo" ? abrir(null) : vista === "fin" ? novoFin() : abrirBase(null);
 $("pCsv").onclick = () => $("bCsv").click();
 $("pSair").onclick = () => $("bSair").click();
 
